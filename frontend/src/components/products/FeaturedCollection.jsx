@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import featured from "../../assets/featured.webp";
+
+const FEATURED_IMAGE_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796396398/featured-banner_yrax7r.jpg";
 
 function FeaturedCollection() {
   return (
@@ -19,7 +21,7 @@ function FeaturedCollection() {
             style.
           </p>
           <Link
-            to="/collection/all"
+            to="/collections/all"
             className="bg-black text-white px-6 py-3 rounded-lg text-lg hover:bg-gray-800"
           >
             Shop Now
@@ -29,7 +31,7 @@ function FeaturedCollection() {
         {/* Right image  */}
         <div className="lg:w-1/2">
           <img
-            src={featured}
+            src={FEATURED_IMAGE_URL}
             alt="featured Image"
             className="w-full h-full object-cover lg:rounded-tr-3xl lg:rounded-br-3xl"
           />

@@ -38,28 +38,35 @@ function Footer() {
           <h3 className="text-lg text-gray-800 mb-4 ">Shop</h3>
           <ul className="space-y-2 text-gray-600">
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Men's Top Wear
+              <Link
+                to="/collections/all?gender=men"
+                className="hover:text-gray-500 transition-colors"
+              >
+                Men Wear
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Women's Top Wear
+              <Link
+                to="/collections/all?gender=women"
+                className="hover:text-gray-500 transition-colors"
+              >
+                Women Wear
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Men's Bottom Wear
+              <Link
+                to="/collections/all?category=top wear"
+                className="hover:text-gray-500 transition-colors"
+              >
+                Top Wear
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Women's Bottom Wear
-              </Link>
-            </li>
-            <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Accessories
+              <Link
+                to="/collections/all?category=bottom wear"
+                className="hover:text-gray-500 transition-colors"
+              >
+                Bottom Wear
               </Link>
             </li>
           </ul>
@@ -70,27 +77,39 @@ function Footer() {
           <h3 className="text-lg text-gray-800 mb-4 ">Support</h3>
           <ul className="space-y-2 text-gray-600">
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
+              <Link
+                to="/contact"
+                className="hover:text-gray-500 transition-colors"
+              >
                 Contact Us
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
+              <Link to="/faq" className="hover:text-gray-500 transition-colors">
                 FAQ
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
+              <Link
+                to="/shipping-policy"
+                className="hover:text-gray-500 transition-colors"
+              >
                 Shipping Policy
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
-                Returns & Exchanges
+              <Link
+                to="/return-policy"
+                className="hover:text-gray-500 transition-colors"
+              >
+                Returns Policy
               </Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-gray-500 transition-colors">
+              <Link
+                to="/privacy-policy"
+                className="hover:text-gray-500 transition-colors"
+              >
                 Privacy Policy
               </Link>
             </li>
@@ -102,7 +121,7 @@ function Footer() {
           <h3 className="text-lg text-gray-800 mb-4">Follow Us</h3>
           <div className="flex items-center space-x-4 mb6">
             <a
-              href="https://www.facebook.com"
+              href="https://www.facebook.com/himanshu.kansotiya"
               target="_blank"
               rel="noopener norefferer"
               className="hover:text-gray-500"
@@ -110,7 +129,7 @@ function Footer() {
               <FaFacebook className="h-5 w-5" />
             </a>
             <a
-              href="https://www.facebook.com"
+              href="https://www.instagram.com/himanshuk_1112/"
               target="_blank"
               rel="noopener norefferer"
               className="hover:text-gray-500"
@@ -118,7 +137,7 @@ function Footer() {
               <FaInstagram className="h-5 w-5" />
             </a>
             <a
-              href="https://www.facebook.com"
+              href="https://www.linkedin.com/in/himanshu-kansotia-55060217b/"
               target="_blank"
               rel="noopener norefferer"
               className="hover:text-gray-500"
@@ -126,7 +145,7 @@ function Footer() {
               <FaLinkedin className="h-5 w-5" />
             </a>
             <a
-              href="https://www.facebook.com"
+              href="https://x.com/himanshukansot1"
               target="_blank"
               rel="noopener norefferer"
               className="hover:text-gray-500"
@@ -144,7 +163,8 @@ function Footer() {
       {/* Footer Bottom Section */}
       <div className="container mx-auto mt-12 px-4 lg:px-0 border-t border-gray-200 pt-6 ">
         <p className="text-gray-500 text-sm tracking-tighter text-center">
-          © 2026, Uttaranchal University, All Rights Reserved.
+          © 2026 Himanshu Kansotia. All Rights Reserved. | MCA Capstone Project
+          (Uttaranchal University)
         </p>
       </div>
     </footer>

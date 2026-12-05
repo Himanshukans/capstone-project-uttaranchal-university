@@ -1,16 +1,42 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import register from "../assets/register.webp";
+import { registerUser } from "../redux/slice/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
+import { mergeCart } from "../redux/slice/cartSlice";
 
 function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, guestId, loading, error } = useSelector((state) => state.auth);
+  const { cart } = useSelector((state) => state.cart);
+
+  // get redirect parameter and check if it is checkout or something else
+  const redirect = new URLSearchParams(location.search).get("redirect") || "/";
+  const isCheckoutRedirect = redirect.includes("checkout");
+
+  useEffect(() => {
+    if (user) {
+      if (cart?.products?.length > 0 && guestId) {
+        dispatch(mergeCart({ guestId, user })).then(() => {
+          navigate(isCheckoutRedirect ? "/checkout" : "/");
+        });
+      } else {
+        navigate(isCheckoutRedirect ? "/checkout" : "/");
+      }
+    }
+  }, [user, cart, guestId, navigate, isCheckoutRedirect, dispatch]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    dispatch(registerUser({ name, email, password }));
     // Handle registration logic here
-    console.log("Sign UP ", name, email, password);
+    // console.log("Sign UP ", name, email, password);
   };
   return (
     <div className="flex">
@@ -26,6 +52,11 @@ function Register() {
           <p className="text-center mb-6">
             Enter your email and password to register.
           </p>
+          {error && (
+            <div className="mb-4 p-3 rounded bg-red-50 border border-red-300 text-red-600 text-sm text-center">
+              {error}
+            </div>
+          )}
           <div className="mb-4">
             <label className="block text-sm font-semibold mb-2">
               Full Name
@@ -65,11 +96,14 @@ function Register() {
             type="submit"
             className="w-full bg-black text-white p-2 rounded-lg font-semibold hover:bg-gray-800 transition"
           >
-            Sign Up
+            {loading ? "Registering..." : "Sign Up"}
           </button>
           <p className="mt-6 text-center text-sm ">
             Already have an account?{" "}
-            <Link href="/login" className="text-blue-500 hover:underline">
+            <Link
+              to={`/login?redirect=${encodeURIComponent(redirect)}`}
+              className="text-blue-500 hover:underline"
+            >
               Login
             </Link>
           </p>

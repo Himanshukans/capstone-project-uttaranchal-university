@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
 import Hero from "../components/layout/Hero";
 import CollectionSec from "../components/products/CollectionSec";
 import FeaturedCollection from "../components/products/FeaturedCollection";
@@ -5,59 +8,40 @@ import FeatureSection from "../components/products/FeatureSection";
 import NewArrival from "../components/products/NewArrival";
 import ProductDetails from "../components/products/ProductDetails";
 import ProductGrid from "../components/products/ProductGrid";
-
-const placeholderProducts = [
-  {
-    _id: "1",
-    name: "Product 1",
-    price: 1000,
-    images: [{ url: "https://picsum.photos/500/500?random=1" }],
-  },
-  {
-    _id: "2",
-    name: "Product 2",
-    price: 1500,
-    images: [{ url: "https://picsum.photos/500/500?random=2" }],
-  },
-  {
-    _id: "3",
-    name: "Product 3",
-    price: 2000,
-    images: [{ url: "https://picsum.photos/500/500?random=3" }],
-  },
-  {
-    _id: "4",
-    name: "Product 4",
-    price: 2500,
-    images: [{ url: "https://picsum.photos/500/500?random=4" }],
-  },
-  {
-    _id: "5",
-    name: "Product 5",
-    price: 3000,
-    images: [{ url: "https://picsum.photos/500/500?random=5" }],
-  },
-  {
-    _id: "6",
-    name: "Product 6",
-    price: 3500,
-    images: [{ url: "https://picsum.photos/500/500?random=6" }],
-  },
-  {
-    _id: "7",
-    name: "Product 7",
-    price: 4000,
-    images: [{ url: "https://picsum.photos/500/500?random=7" }],
-  },
-  {
-    _id: "8",
-    name: "Product 8",
-    price: 4500,
-    images: [{ url: "https://picsum.photos/500/500?random=8" }],
-  },
-];
+import { fetchProductsByFilters } from "../redux/slice/productsSlice";
 
 function Home() {
+  const dispatch = useDispatch();
+  const { products, loading, error } = useSelector((state) => state.products);
+  const [bestSellerProduct, setBestSellerProduct] = useState(null);
+
+  useEffect(() => {
+    // fetch products for a specific collection
+    dispatch(
+      fetchProductsByFilters({
+        gender: "Women",
+        category: "Bottom Wear",
+        limit: 8,
+      }),
+    );
+
+    // fetch best selling product
+    const fetchBestSeller = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_URL}/api/products/best-seller`,
+        );
+        const data = Array.isArray(response.data)
+          ? response.data[0]
+          : response.data?.product || response.data;
+        setBestSellerProduct(data || null);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchBestSeller();
+  }, [dispatch]);
+
   return (
     <div>
       <Hero />
@@ -69,13 +53,21 @@ function Home() {
         <h2 className="text-3xl text-center font-bold mb-4">
           Best Selling Products
         </h2>
-        <ProductDetails />
+        {bestSellerProduct ? (
+          <ProductDetails productId={bestSellerProduct._id} />
+        ) : (
+          <p className="text-center">Loading best selling product...</p>
+        )}
 
         <div className="container mx-auto">
           <h2 className="text-3xl text-center font-bold mb-4">
             Top Wears For Women
           </h2>
-          <ProductGrid products={placeholderProducts} />
+          <ProductGrid
+            products={products || []}
+            loading={loading}
+            error={error}
+          />
         </div>
       </div>
 

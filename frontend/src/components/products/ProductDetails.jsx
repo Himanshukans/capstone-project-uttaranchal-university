@@ -1,73 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import ProductGrid from "./ProductGrid";
+import { useParams } from "react-router-dom";
+import {
+  fetchProductDetails,
+  fetchSimilarProducts,
+} from "../../redux/slice/productsSlice";
+import { addToCart } from "../../redux/slice/cartSlice";
 
-const selectedProduct = {
-  name: "Stylish Jacket",
-  price: 1200,
-  originalPrice: 1500,
-  description:
-    "This jacket is made from high-quality materials and designed to keep you warm and stylish during the colder months. It features a sleek design, comfortable fit, and durable construction.",
-  brand: "Fashion Co.",
-  material: "Leather",
-  sizes: ["S", "M", "L", "XL"],
-  colors: ["Black", "Brown", "Navy"],
-  images: [
-    {
-      url: "https://picsum.photos/500/500?random=1",
-      altText: "Stylish Jacket 1",
-    },
-    {
-      url: "https://picsum.photos/500/500?random=2",
-      altText: "Stylish Jacket 2",
-    },
-  ],
-};
-
-const similarProducts = [
-  {
-    _id: "1",
-    name: "Product 1",
-    price: 1000,
-    images: [{ url: "https://picsum.photos/500/500?random=1" }],
-  },
-  {
-    _id: "2",
-    name: "Product 2",
-    price: 1500,
-    images: [{ url: "https://picsum.photos/500/500?random=2" }],
-  },
-  {
-    _id: "3",
-    name: "Product 3",
-    price: 2000,
-    images: [{ url: "https://picsum.photos/500/500?random=3" }],
-  },
-  {
-    _id: "4",
-    name: "Product 4",
-    price: 2500,
-    images: [{ url: "https://picsum.photos/500/500?random=4" }],
-  },
-];
-
-function ProductDetails() {
-  const [mainImage, setMainImage] = useState(
-    selectedProduct.images[0]?.url || "",
+function ProductDetails({ productId }) {
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const { selectedProduct, loading, error, similarProducts } = useSelector(
+    (state) => state.products,
   );
+  const { user, guestId } = useSelector((state) => state.auth);
+  const [mainImage, setMainImage] = useState("");
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  // const [buttonDisabled, setButtonDisabled] = useState(false);
+  const [buttonDisabled, setButtonDisabled] = useState(false);
 
-  // useEffect(() => {
-  //   try {
-  //     const mainImageUrl = selectedProduct.images[0].url;
-  //     if (!mainImageUrl) return;
-  //     setMainImage(mainImageUrl);
-  //   } catch (error) {
-  //     console.log("Error caught while getting main image ", error);
-  //   }
-  // }, [selectedProduct]);
+  const productFetchId = productId || id;
+
+  useEffect(() => {
+    if (productFetchId) {
+      dispatch(fetchProductDetails(productFetchId));
+      dispatch(fetchSimilarProducts({ id: productFetchId }));
+    }
+  }, [dispatch, productFetchId]);
+
+  useEffect(() => {
+    try {
+      const firstImage = selectedProduct?.images?.[0]?.url || "";
+      setMainImage(firstImage);
+    } catch (error) {
+      console.log("Error setting main image: ", error);
+    }
+  }, [selectedProduct]);
 
   const handleQuantityChange = (type) => {
     try {
@@ -80,32 +50,53 @@ function ProductDetails() {
         }
         return prev;
       });
-      // if (type === "minus" && quantity > 1) {
-      //   setQuantity((prev) => prev - 1);
-      // }
-      // if (type === "plus" && quantity < 10) {
-      //   setQuantity((prev) => prev + 1);
-      // }
     } catch (error) {
       console.log("Error changing quantity in best seller ", error);
     }
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     try {
       if (!selectedColor || !selectedSize) {
         alert("Please select a color and size before adding to cart.");
         return;
-      } else {
-        // Add to cart logic here
-        alert(
-          `Added ${quantity} ${selectedProduct.name} (Color: ${selectedColor}, Size: ${selectedSize}) to cart.`,
-        );
-      } // there can be use sonner library to show toast notification instead of alert but for now we can use alert
+      }
+      setButtonDisabled(true);
+
+      await dispatch(
+        addToCart({
+          productId: productFetchId,
+          quantity,
+          size: selectedSize,
+          color: selectedColor,
+          guestId,
+          userId: user?._id || user?.id,
+        }),
+      ).unwrap();
+
+      alert(
+        `Added ${quantity} ${selectedProduct?.name || "product"} (Color: ${selectedColor}, Size: ${selectedSize}) to cart.`,
+      ); // there can be use sonner library to show toast notification instead of alert but for now we can use alert
     } catch (error) {
       console.log("Error adding product to cart ", error);
+      alert(error?.message || "Failed to add product to cart.");
+    } finally {
+      setButtonDisabled(false);
     }
   };
+
+  if (loading) {
+    return <p className="p-6">Loading product details...</p>;
+  }
+  if (error) {
+    return (
+      <p className="p-6 text-red-500">Error loading product details: {error}</p>
+    );
+  }
+
+  if (!selectedProduct) {
+    return null;
+  }
 
   return (
     <div className="p-6">
@@ -113,7 +104,7 @@ function ProductDetails() {
         <div className="flex flex-col md:flex-row">
           {/* left thumbnail images */}
           <div className="hidden md:flex flex-col space-y-4 mr-6">
-            {selectedProduct.images.map((image, index) => (
+            {selectedProduct.images?.map((image, index) => (
               <img
                 key={index}
                 src={image.url}
@@ -125,19 +116,17 @@ function ProductDetails() {
           </div>
 
           {/* main Image */}
-          <div>
-            <div className="flex-1 min-w-0">
-              <img
-                src={mainImage}
-                alt="Main Product"
-                className="w-full aspect-square object-cover rounded-lg"
-              />
-            </div>
+          <div className="flex-1 min-w-0">
+            <img
+              src={mainImage || selectedProduct.images?.[0]?.url || ""}
+              alt={selectedProduct.name || "Main Product"}
+              className="w-full aspect-square object-cover rounded-lg"
+            />
           </div>
 
           {/* mobile thumbnail */}
           <div className="md:hidden flex overflow-x-auto space-x-4 mb-4 ">
-            {selectedProduct.images.map((image, index) => (
+            {selectedProduct.images?.map((image, index) => (
               <img
                 key={index}
                 src={image.url}
@@ -154,11 +143,11 @@ function ProductDetails() {
               {selectedProduct.name}
             </h1>
 
-            <p className="text-lg text-gray-600 mb-1 line-through">
-              ₹
-              {selectedProduct.originalPrice &&
-                `${selectedProduct.originalPrice}`}
-            </p>
+            {selectedProduct.originalPrice && (
+              <p className="text-lg text-gray-600 mb-1 line-through">
+                ₹{selectedProduct.originalPrice}
+              </p>
+            )}
             <p className="text-xl text-gray-500 mb-2 ">
               ₹{selectedProduct.price}
             </p>
@@ -167,7 +156,7 @@ function ProductDetails() {
             <div className="mb-4">
               <p className="text-gray-700">Color: </p>
               <div className="flex gap-2 mt-2">
-                {selectedProduct.colors.map((color) => (
+                {selectedProduct.colors?.map((color) => (
                   <button
                     key={color}
                     type="button"
@@ -187,7 +176,7 @@ function ProductDetails() {
             <div className="mb-4">
               <p className="text-gray-700">Size:</p>
               <div className="flex gap-2 mt-2">
-                {selectedProduct.sizes.map((size) => (
+                {selectedProduct.sizes?.map((size) => (
                   <button
                     key={size}
                     className={`px-4 py-2 rounded border ${selectedSize === size ? "border-4 border-black" : "border-gray-300"} `}
@@ -218,18 +207,17 @@ function ProductDetails() {
               </div>
             </div>
 
-            {/* <button
+            <button
+              type="button"
               onClick={handleAddToCart}
               disabled={buttonDisabled}
-              className={`bg-black text-white py-2 px-6 rounded w-full mb-4 ${buttonDisabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-900"}`}
+              className={`bg-black text-white py-2 px-6 rounded w-full mb-4 transition ${
+                buttonDisabled
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-gray-900"
+              }`}
             >
               {buttonDisabled ? "Adding..." : "ADD TO CART"}
-            </button> */}
-            <button
-              onClick={handleAddToCart}
-              className="bg-black text-white py-2 px-6 rounded w-full mb-4 hover:bg-gray-900 transition"
-            >
-              ADD TO CART
             </button>
 
             <div className="mt-10 text-gray-700">
@@ -255,7 +243,11 @@ function ProductDetails() {
           <h2 className="text-2xl text-center font-medium mb-4">
             You May Also Like
           </h2>
-          <ProductGrid products={similarProducts} />
+          <ProductGrid
+            products={similarProducts || []}
+            loading={loading}
+            error={error}
+          />
         </div>
       </div>
     </div>

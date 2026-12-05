@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   FaRegUser,
   FaShoppingCart,
@@ -7,11 +9,20 @@ import {
 } from "react-icons/fa";
 import SearchBar from "./SearchBar";
 import CartSlide from "../layout/CartSlide";
-import { useState } from "react";
+
+const LOGO_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796398526/logo-Photoroom_ov870i.png";
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [slideOpen, setSlideOpen] = useState(false);
+  const { cart } = useSelector((state) => state.cart);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { user } = useSelector((state) => state.auth);
+
+  const cartItemCount =
+    cart?.products?.reduce((total, product) => total + product.quantity, 0) ||
+    0;
 
   const handleSlideOpen = () => {
     setSlideOpen(!slideOpen);
@@ -26,60 +37,75 @@ const NavBar = () => {
       <nav className="container mx-auto flex justify-between items-center py-4 px-6">
         {/* logo */}
         <div>
-          <Link to="/" className="text-2xl font-medium">
-            LOGO
+          <Link to="/" className="flex items-center">
+            <img
+              src={LOGO_URL}
+              alt="Logo"
+              className="h-12 w-auto md:h-16 object-contain"
+            />
           </Link>
         </div>
 
         {/* nav links */}
         <div className="hidden md:flex space-x-6">
           <Link
-            to="/collections/men"
+            to="/collections/all?gender=men"
             className="text-gray-700 hover:text-black text-small font-medium uppercase"
           >
             men
           </Link>
           <Link
-            to="/collections/women"
+            to="/collections/all?gender=women"
             className="text-gray-700 hover:text-black text-small font-medium uppercase"
           >
             women
           </Link>
           <Link
-            to="/men"
+            to="/collections/all?category=top wear"
             className="text-gray-700 hover:text-black text-small font-medium uppercase"
           >
             top wear
           </Link>
           <Link
-            to="/men"
+            to="/collections/all?category=bottom wear"
             className="text-gray-700 hover:text-black text-small font-medium uppercase"
           >
             bottom wear
-          </Link>
-          <Link
-            to="/men"
-            className="text-gray-700 hover:text-black text-small font-medium uppercase"
-          >
-            accessories
           </Link>
         </div>
 
         {/* Right side icons */}
         <div className="flex items-center space-x-4">
-          <Link to="/profile">
+          {user && user.role === "admin" && (
+            <Link
+              to="/admin"
+              className={`bg-black px-2 rounded text-sm text-white ${isSearchOpen ? "hidden sm:block" : "block"}`}
+            >
+              Admin
+            </Link>
+          )}
+
+          <Link
+            to="/profile"
+            className={`${isSearchOpen ? "hidden sm:block" : "block"}`}
+          >
             <FaRegUser className="h-6 w-6 text-gray-800 hover:text-black" />
           </Link>
           <button onClick={handleToggleCart} className="relative">
             <FaShoppingCart className="h-6 w-6 text-gray-800 hover:text-black" />
-            <span className="absolute -top-1 bg-amber-600 text-white text-xs rounded-full px-2 py-0.5">
-              2
-            </span>
+            {cartItemCount > 0 && (
+              <span className="absolute -top-1 bg-amber-600 text-white text-xs rounded-full px-2 py-0.5">
+                {cartItemCount}
+              </span>
+            )}
           </button>
 
           {/* search */}
-          <div className="overflow-hidden">
-            <SearchBar />
+          <div>
+            <SearchBar
+              isSearchOpen={isSearchOpen}
+              setIsSearchOpen={setIsSearchOpen}
+            />
           </div>
 
           <button onClick={handleSlideOpen} className="md:hidden">
@@ -106,39 +132,32 @@ const NavBar = () => {
           <h2 className="text-xl font-semibold mb-4">Menu</h2>
           <nav className="space-y-4">
             <Link
-              to="#"
+              to="/collections/all?gender=men"
               onClick={handleSlideOpen}
               className="block text-gray-600 hover:text-black"
             >
               Men
             </Link>
             <Link
-              to="#"
+              to="/collections/all?gender=women"
               onClick={handleSlideOpen}
               className="block text-gray-600 hover:text-black"
             >
               Women
             </Link>
             <Link
-              to="#"
+              to="/collections/all?category=top wear"
               onClick={handleSlideOpen}
               className="block text-gray-600 hover:text-black"
             >
               Top Wear
             </Link>
             <Link
-              to="#"
+              to="/collections/all?category=bottom wear"
               onClick={handleSlideOpen}
               className="block text-gray-600 hover:text-black"
             >
               Bottom Wear
-            </Link>
-            <Link
-              to="#"
-              onClick={handleSlideOpen}
-              className="block text-gray-600 hover:text-black"
-            >
-              Accessories
             </Link>
           </nav>
         </div>

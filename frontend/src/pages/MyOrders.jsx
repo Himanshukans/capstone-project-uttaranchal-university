@@ -1,44 +1,24 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserOrders } from "../redux/slice/orderSlice.js";
 
 function MyOrders() {
-  const [orders, setOrders] = useState([]);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { orders, loading, error } = useSelector((state) => state.orders);
 
   useEffect(() => {
-    //Simulate fetching orders
-    setTimeout(() => {
-      const mockedOrders = [
-        {
-          id: "12345",
-          createdAt: new Date(),
-          shippingAddress: { city: "New Delhi", pincode: "110005" },
-          orderItems: [
-            {
-              name: "Product 1",
-              image: "https://picsum.photos/500/500?random=1",
-            },
-          ],
-          totalPrice: 1000,
-          isPaid: true,
-          isDelivered: false,
-        },
-        {
-          id: "34567",
-          createdAt: new Date(),
-          shippingAddress: { city: "Mumbai", pincode: "400001" },
-          orderItems: [
-            {
-              name: "Product 2",
-              image: "https://picsum.photos/500/500?random=2",
-            },
-          ],
-          totalPrice: 3000,
-          isPaid: false,
-          isDelivered: false,
-        },
-      ];
-      setOrders(mockedOrders);
-    }, 1000);
-  }, []);
+    dispatch(fetchUserOrders());
+  }, [dispatch]);
+
+  const handleRowClick = (orderId) => {
+    navigate(`/order/${orderId}`);
+  };
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6">
       <h2 className="text-xl sm:text-2xl font-bold mb-6">My Orders</h2>
@@ -60,6 +40,7 @@ function MyOrders() {
               orders.map((order) => (
                 <tr
                   key={order._id}
+                  onClick={() => handleRowClick(order._id)}
                   className="border-b hover:border-gray-50 cursor-pointer"
                 >
                   <td className="py-2 px2 sm:py-4 sm:px-4">

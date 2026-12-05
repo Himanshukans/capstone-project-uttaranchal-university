@@ -1,0 +1,22 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs and build artifacts
+*.log
+dist/
+build/
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+
+# Node modules
+node_modules/
+
+# IDE specific files
+.vscode/
+.idea/
+

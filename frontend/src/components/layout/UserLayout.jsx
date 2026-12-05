@@ -4,15 +4,15 @@ import { Outlet } from "react-router-dom";
 
 function UserLayout() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <Header />
       {/* Main Content */}
-      <main>
+      <main className="flex-grow min-w-0">
         <Outlet />
       </main>
       {/* Footer */}
       <Footer />
-    </>
+    </div>
   );
 }
 

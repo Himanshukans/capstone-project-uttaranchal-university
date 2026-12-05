@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
-import mensCollection from "../../assets/mens-collection.webp";
-import womensCollection from "../../assets/womens-collection.webp";
+
+const WOMEN_COLLECTION_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796394420/women-collection-banner_bxel2i.jpg";
+
+const MEN_COLLECTION_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796395258/men-collection-banner_lzbdfr.jpg";
 
 function CollectionSec() {
   return (
@@ -9,16 +13,19 @@ function CollectionSec() {
         {/* women collection */}
         <div className="relative flex-1">
           <img
-            src={womensCollection}
+            src={WOMEN_COLLECTION_URL}
             alt="Women Collection"
             draggable="false"
-            className="w-full h-[700px] object-cover"
+            className="w-full h-[400px] object-cover"
           />
-          <div className="absolute bottom-8 left-8 bg-white/25 p-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">
+          <div className="absolute w-full bottom-8 left-8 bg-white/25 p-4">
+            <h2 className="text-2xl font-bold text-center text-gray-900 mb-3">
               Women's Collection
             </h2>
-            <Link to="/womens" className="text-gray-900 underline">
+            <Link
+              to="/collections/all?gender=women"
+              className="text-gray-900 underline text-center block"
+            >
               Shop Now
             </Link>
           </div>
@@ -27,15 +34,18 @@ function CollectionSec() {
         {/* men collection */}
         <div className="relative flex-1">
           <img
-            src={mensCollection}
+            src={MEN_COLLECTION_URL}
             alt="Men Collection"
-            className="w-full h-[700px] object-cover"
+            className="w-full h-[400px] object-cover"
           />
-          <div className="absolute bottom-8 left-8 bg-white/25 p-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">
+          <div className="absolute w-full bottom-8 left-8 bg-white/25 p-4">
+            <h2 className="text-2xl text-center font-bold text-gray-900 mb-3">
               Men's Collection
             </h2>
-            <Link to="/mens" className="text-gray-900 underline">
+            <Link
+              to="/collections/all?gender=men"
+              className="text-gray-900 underline text-center block"
+            >
               Shop Now
             </Link>
           </div>

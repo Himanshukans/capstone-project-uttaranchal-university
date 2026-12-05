@@ -1,14 +1,57 @@
 import { useState, useEffect, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams, useSearchParams } from "react-router-dom";
 import { FaFilter } from "react-icons/fa";
 import FilterSidebar from "../components/products/FilterSidebar";
 import SortOptions from "../components/products/SortOptions";
 import ProductGrid from "../components/products/ProductGrid";
+import { fetchProductsByFilters } from "../redux/slice/productsSlice";
 
 function Collection() {
-  const [products, setProducts] = useState([]);
+  const { collection } = useParams();
+  const [searchParams] = useSearchParams();
+  const dispatch = useDispatch();
+  const { products, loading, error } = useSelector((state) => state.products);
+
   const sidebarRef = useRef(null);
   const filterButtonRef = useRef(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const queryParams = Object.fromEntries([...searchParams]);
+    const lowerCollection = collection?.toLowerCase();
+    let collectionFilter = {};
+
+    if (lowerCollection && lowerCollection !== "all") {
+      if (lowerCollection === "men" || lowerCollection === "women") {
+        collectionFilter = {
+          gender: lowerCollection === "men" ? "Men" : "Women",
+        };
+      } else if (
+        lowerCollection === "top-wear" ||
+        lowerCollection === "bottom-wear" ||
+        lowerCollection === "accessories"
+      ) {
+        // convert slug to proper Title Case (e.g., "top-wear" -> "Top Wear")
+        const formattedCategory = collection
+          .split("-")
+          .map(
+            (word) =>
+              word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+          )
+          .join(" ");
+        collectionFilter = { category: formattedCategory };
+      } else {
+        collectionFilter = { collection };
+      }
+    }
+
+    const filters = {
+      ...queryParams,
+      ...collectionFilter,
+    };
+    dispatch(fetchProductsByFilters(filters));
+  }, [dispatch, collection, searchParams]);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -34,64 +77,8 @@ function Collection() {
     };
   }, []);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const fetchedProducts = [
-        {
-          _id: "1",
-          name: "Product 1",
-          price: 1000,
-          images: [{ url: "https://picsum.photos/500/500?random=1" }],
-        },
-        {
-          _id: "2",
-          name: "Product 2",
-          price: 1500,
-          images: [{ url: "https://picsum.photos/500/500?random=2" }],
-        },
-        {
-          _id: "3",
-          name: "Product 3",
-          price: 2000,
-          images: [{ url: "https://picsum.photos/500/500?random=3" }],
-        },
-        {
-          _id: "4",
-          name: "Product 4",
-          price: 2500,
-          images: [{ url: "https://picsum.photos/500/500?random=4" }],
-        },
-        {
-          _id: "5",
-          name: "Product 5",
-          price: 3000,
-          images: [{ url: "https://picsum.photos/500/500?random=5" }],
-        },
-        {
-          _id: "6",
-          name: "Product 6",
-          price: 3500,
-          images: [{ url: "https://picsum.photos/500/500?random=6" }],
-        },
-        {
-          _id: "7",
-          name: "Product 7",
-          price: 4000,
-          images: [{ url: "https://picsum.photos/500/500?random=7" }],
-        },
-        {
-          _id: "8",
-          name: "Product 8",
-          price: 4500,
-          images: [{ url: "https://picsum.photos/500/500?random=8" }],
-        },
-      ];
-      setProducts(fetchedProducts);
-    }, 1000);
-  }, []);
-
   return (
-    <div className="flex flex-col lg:flex-row">
+    <div className="flex flex-col lg:flex-row max-w-full overflow-x-hidden">
       {/* Mobile filter button  */}
       <button
         ref={filterButtonRef}
@@ -111,14 +98,22 @@ function Collection() {
         <FilterSidebar />
       </div>
 
-      <div className="flex flex-grow p-4 flex-col">
-        <h2 className="text-2xl uppercase mb-4">All Collection</h2>
+      <div className="flex flex-grow p-4 min-w-0 flex-col">
+        <h2 className="text-2xl uppercase mb-4">
+          {collection && collection.toLowerCase() !== "all"
+            ? collection
+            : "All Collection"}
+        </h2>
 
         {/* sort options */}
         <SortOptions />
 
         {/* products grid */}
-        <ProductGrid products={products} />
+        <ProductGrid
+          products={products || []}
+          loading={loading}
+          error={error}
+        />
       </div>
     </div>
   );

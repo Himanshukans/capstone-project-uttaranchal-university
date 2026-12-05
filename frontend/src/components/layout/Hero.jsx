@@ -1,11 +1,13 @@
-import heroImg from "../../assets/rabbit-hero.webp";
 import { Link } from "react-router-dom";
+
+const HERO_IMAGE_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796393197/Gemini_Generated_Image_kft9pvkft9pvkft9_q7drwq.png";
 
 function Hero() {
   return (
     <section className="relative">
       <img
-        src={heroImg}
+        src={HERO_IMAGE_URL}
         alt="Hero"
         className="w-full h-[400px] md:h-[600px] lg:h-[750px] object-cover"
       />
@@ -19,7 +21,7 @@ function Hero() {
             everything you need to make your vacation unforgettable.
           </p>
           <Link
-            to="#"
+            to="/collections/all"
             className="bg-white text-gray-900 px-6 py-2 rounded-sm text-lg"
           >
             Shop Now

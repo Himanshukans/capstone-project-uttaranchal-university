@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 import { Link } from "react-router-dom";
+import axios from "axios";
 
 function NewArrival() {
   const arrowRef = useRef(null);
@@ -14,101 +15,24 @@ function NewArrival() {
   const startX = useRef(0);
   const scrollStart = useRef(0);
 
-  //   const [sliding, setSliding] = useState(false);
-  //   const [startX, setStartX] = useState(0);
+  const [newArrivals, setNewArrivals] = useState([]);
 
-  //   const [scrollLeft, setScrollLeft] = useState(false);
-
-  const newArrivalProducts = [
-    {
-      _id: "1",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=1",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "2",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=2",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "3",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=3",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "4",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=4",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "5",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=5",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "6",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=6",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "7",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=7",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-    {
-      _id: "8",
-      name: "Stylish Jacket",
-      price: 1200,
-      images: [
-        {
-          url: "https://picsum.photos/500/500?random=8",
-          altText: "Stylish Jacket",
-        },
-      ],
-    },
-  ];
+  useEffect(() => {
+    const fetchNewArrivals = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`,
+        );
+        const list = Array.isArray(response.data)
+          ? response.data
+          : response.data?.products || [];
+        setNewArrivals(list);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchNewArrivals();
+  }, []);
 
   //update scroll button
   const updateScrollButtons = () => {
@@ -143,7 +67,7 @@ function NewArrival() {
     } catch (error) {
       console.log("Error setting up scroll event Listener", error);
     }
-  }, []);
+  }, [newArrivals]);
 
   //arrow button scrolling
   const scroll = (direction) => {
@@ -242,20 +166,20 @@ function NewArrival() {
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
         >
-          {newArrivalProducts.map((product) => (
+          {newArrivals.map((product) => (
             <div
               key={product._id}
               className="relative shrink-0 basis-full sm:basis-1/2 lg:basis-[30%]"
             >
               <img
-                src={product.images[0]?.url}
+                src={product.images[0]?.url || ""}
                 alt={product.images[0]?.altText || product.name}
                 draggable="false"
                 className="w-full h-[400px] object-cover rounded-lg  "
               />
 
               {/* product details  */}
-              <div className="absolute bottom-0 left-0 right-0 text-black/30 backdrop-blur-sm text-white p-4 rounded-b-lg">
+              <div className="absolute bottom-0 left-0 right-0 bg-black/40 backdrop-blur-sm text-white p-4 rounded-b-lg">
                 <Link to={`/product/${product._id}`}>
                   <h4 className="font-medium">{product.name}</h4>
                   <p className="mt-1">₹{product.price}</p>
