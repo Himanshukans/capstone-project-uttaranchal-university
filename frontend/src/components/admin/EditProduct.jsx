@@ -32,6 +32,7 @@ function EditProduct() {
   const [sizesText, setSizesText] = useState("");
   const [colorsText, setColorsText] = useState("");
   const [upLoading, setUpLoading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   useEffect(() => {
     if (id) {
@@ -40,22 +41,29 @@ function EditProduct() {
   }, [dispatch, id]);
 
   useEffect(() => {
-    if (selectedProduct) {
+    if (selectedProduct && typeof selectedProduct === "object") {
       const sizesArr = Array.isArray(selectedProduct.sizes)
         ? selectedProduct.sizes
         : [];
       const colorsArr = Array.isArray(selectedProduct.colors)
         ? selectedProduct.colors
         : [];
+      const imagesArr = Array.isArray(selectedProduct.images)
+        ? selectedProduct.images.filter((img) => img && img.url)
+        : [];
 
-      setProductData({
+      setProductData((prev) => ({
+        ...prev,
         ...selectedProduct,
+        name: selectedProduct.name || "",
+        description: selectedProduct.description || "",
+        price: selectedProduct.price ?? 0,
+        countInStock: selectedProduct.countInStock ?? 0,
+        sku: selectedProduct.sku || "",
         sizes: sizesArr,
         colors: colorsArr,
-        images: Array.isArray(selectedProduct.images)
-          ? selectedProduct.images
-          : [],
-      });
+        images: imagesArr,
+      }));
       setSizesText(sizesArr.join(", "));
       setColorsText(colorsArr.join(", "));
     }
@@ -74,6 +82,7 @@ function EditProduct() {
     formData.append("image", file);
 
     try {
+      setUploadError("");
       setUpLoading(true);
       const token = localStorage.getItem("userToken");
       const { data } = await axios.post(
@@ -86,13 +95,19 @@ function EditProduct() {
           },
         },
       );
-      setProductData((prevData) => ({
-        ...prevData,
-        images: [...prevData.images, { url: data.imageUrl, altText: "" }],
-      }));
+      if (data?.imageUrl) {
+        setProductData((prevData) => ({
+          ...prevData,
+          images: [
+            ...(prevData.images || []),
+            { url: data.imageUrl, altText: "" },
+          ],
+        }));
+      }
       setUpLoading(false);
-    } catch (error) {
-      console.log(error);
+    } catch (err) {
+      console.error(err);
+      setUploadError("Image upload failed. Please try again.");
       setUpLoading(false);
     }
   };
@@ -101,6 +116,8 @@ function EditProduct() {
     e.preventDefault();
     const formattedData = {
       ...productData,
+      price: Number(productData.price) || 0,
+      countInStock: Number(productData.countInStock) || 0,
       sizes: sizesText
         .split(",")
         .map((size) => size.trim())
@@ -122,6 +139,10 @@ function EditProduct() {
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
+
+  const safeImages = Array.isArray(productData.images)
+    ? productData.images.filter((img) => img && img.url)
+    : [];
 
   return (
     <div className="max-w-5xl mx-auto p-6 shadow-md rounded-md">
@@ -223,9 +244,10 @@ function EditProduct() {
           <label className="block font-semibold mb-2">Upload Image</label>
           <input type="file" onChange={handleImageUpload} />
           {upLoading && <p>Uploading Image...</p>}
+          {uploadError && <p className="text-red-500 mt-1">{uploadError}</p>}
           <div className="flex gap-4 mt-4">
-            {productData.images.map((image, index) => (
-              <div key={index}>
+            {safeImages.map((image, index) => (
+              <div key={image.url || index}>
                 <img
                   src={image.url}
                   alt={image.altText || "Product Image"}

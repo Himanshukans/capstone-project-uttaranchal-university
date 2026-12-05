@@ -24,6 +24,12 @@ function AdminHome() {
     dispatch(fetchAllOrders());
   }, [dispatch]);
 
+  const safeProducts = Array.isArray(products) ? products : [];
+  const safeOrders = Array.isArray(orders)
+    ? orders.filter((o) => o && typeof o === "object")
+    : [];
+  const formattedSales = Number(totalSales || 0).toFixed(2);
+
   return (
     <div className="max-w-7xl mx-auto p-6">
       <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
@@ -37,18 +43,18 @@ function AdminHome() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="p-4 shadow-md rounded-lg">
             <h2 className="text-xl font-semibold">Revenue</h2>
-            <p>₹{totalSales.toFixed(2)}</p>
+            <p>₹{formattedSales}</p>
           </div>
           <div className="p-4 shadow-md rounded-lg">
             <h2 className="text-xl font-semibold">Total Orders</h2>
-            <p>{totalOrders}</p>
+            <p>{totalOrders ?? 0}</p>
             <Link to="/admin/orders" className="text-blue-500 hover:underline">
               Manage Orders
             </Link>
           </div>
           <div className="p-4 shadow-md rounded-lg">
             <h2 className="text-xl font-semibold">Total Products</h2>
-            <p>{products.length}</p>
+            <p>{safeProducts.length}</p>
             <Link
               to="/admin/products"
               className="text-blue-500 hover:underline"
@@ -72,16 +78,20 @@ function AdminHome() {
               </tr>
             </thead>
             <tbody>
-              {orders.length > 0 ? (
-                orders.map((order) => (
+              {safeOrders.length > 0 ? (
+                safeOrders.map((order, idx) => (
                   <tr
-                    key={order._id}
+                    key={order._id || idx}
                     className="border-b hover:bg-gray-50 cursor-pointer"
                   >
-                    <td className="p-4">{order._id}</td>
-                    <td className="p-4">{order.user.name}</td>
-                    <td className="p-4">{order.totalPrice.toFixed(2)}</td>
-                    <td className="p-4">{order.status}</td>
+                    <td className="p-4">{order._id || "N/A"}</td>
+                    <td className="p-4">
+                      {order.user?.name || "Deleted / Guest User"}
+                    </td>
+                    <td className="p-4">
+                      ₹{Number(order.totalPrice || 0).toFixed(2)}
+                    </td>
+                    <td className="p-4">{order.status || "Pending"}</td>
                   </tr>
                 ))
               ) : (

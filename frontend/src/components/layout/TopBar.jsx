@@ -1,5 +1,9 @@
-import { FaFacebook, FaLinkedin, FaInstagram } from "react-icons/fa";
-import { BsTwitterX } from "react-icons/bs";
+import {
+  FaFacebook,
+  FaLinkedin,
+  FaInstagram,
+  FaGithubSquare,
+} from "react-icons/fa";
 
 function TopBar() {
   return (
@@ -31,12 +35,12 @@ function TopBar() {
             <FaLinkedin className="h-5 w-5" />
           </a>
           <a
-            href="https://x.com/himanshukansot1"
+            href="https://github.com/Himanshukans"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-gray-300 "
           >
-            <BsTwitterX className="h-4 w-4" />
+            <FaGithubSquare className="h-5 w-5" />
           </a>
         </div>
         <div className="text-sm text-center flex-grow">

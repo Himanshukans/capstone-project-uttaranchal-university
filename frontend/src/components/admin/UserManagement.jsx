@@ -64,6 +64,10 @@ function UserManagement() {
     }
   };
 
+  const safeUsers = Array.isArray(users)
+    ? users.filter((u) => u && typeof u === "object")
+    : [];
+
   return (
     <div className="max-w-7xl mx-auto p-6">
       <h2 className="text-2xl font-bold mb-6">User Management</h2>
@@ -133,39 +137,50 @@ function UserManagement() {
         <table className="min-w-full text-left text-gray-500">
           <thead className="bg-gray-100 text-xs uppercase text-gray-700">
             <tr>
-              <td className="px-4 py-3">Name</td>
-              <td className="px-4 py-3">Email</td>
-              <td className="px-4 py-3">Role</td>
-              <td className="px-4 py-3">Actions</td>
+              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Email</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
-              <tr key={user._id} className="border-b hover:bg-gray-50">
-                <td className="p-4 font-medium text-gray-900 whitespace-nowrap">
-                  {user.name}
-                </td>
-                <td className="p-4">{user.email}</td>
-                <td className="p-4">
-                  <select
-                    value={user.role}
-                    onChange={(e) => handleRoleChange(user._id, e.target.value)}
-                    className="p-2 border rounded"
-                  >
-                    <option value="customer">Customer</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </td>
-                <td className="p-4">
-                  <button
-                    onClick={() => handleDeleteUser(user._id)}
-                    className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-                  >
-                    Delete
-                  </button>
+            {safeUsers.length > 0 ? (
+              safeUsers.map((u, idx) => (
+                <tr
+                  key={u._id || u.email || idx}
+                  className="border-b hover:bg-gray-50"
+                >
+                  <td className="p-4 font-medium text-gray-900 whitespace-nowrap">
+                    {u.name || "Unknown User"}
+                  </td>
+                  <td className="p-4">{u.email || "N/A"}</td>
+                  <td className="p-4">
+                    <select
+                      value={u.role || "customer"}
+                      onChange={(e) => handleRoleChange(u._id, e.target.value)}
+                      className="p-2 border rounded"
+                    >
+                      <option value="customer">Customer</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </td>
+                  <td className="p-4">
+                    <button
+                      onClick={() => handleDeleteUser(u._id)}
+                      className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={4} className="p-4 text-center text-gray-500">
+                  No users found.
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
