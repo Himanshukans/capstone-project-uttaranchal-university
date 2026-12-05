@@ -47,3 +47,11 @@ app.use("/api/contact", contactRoute);
 app.listen(PORT, () => {
   console.log(`Server is running on PORT ${PORT}`);
 });
+
+export default app;
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on PORT ${PORT}`);
+  });
+}

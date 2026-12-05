@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
-import { FaFacebook, FaLinkedin, FaInstagram } from "react-icons/fa";
-import { BsTwitterX } from "react-icons/bs";
+import {
+  FaFacebook,
+  FaLinkedin,
+  FaInstagram,
+  FaGithubSquare,
+} from "react-icons/fa";
 import { MdAddIcCall } from "react-icons/md";
 
 function Footer() {
@@ -145,12 +149,12 @@ function Footer() {
               <FaLinkedin className="h-5 w-5" />
             </a>
             <a
-              href="https://x.com/himanshukansot1"
+              href="https://github.com/Himanshukans"
               target="_blank"
-              rel="noopener norefferer"
-              className="hover:text-gray-500"
+              rel="noopener noreferrer"
+              className="hover:text-gray-500 "
             >
-              <BsTwitterX className="h-5 w-5" />
+              <FaGithubSquare className="h-5 w-5" />
             </a>
           </div>
           <p className="text-gray-900 py-2 mt-3">Call Us</p>
