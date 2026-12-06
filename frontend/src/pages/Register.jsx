@@ -6,6 +6,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 import { mergeCart } from "../redux/slice/cartSlice";
 
+const LOGO_URL =
+  "https://res.cloudinary.com/dlq3zacfn/image/upload/v1796398526/logo-Photoroom_ov870i.png";
+
 function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -46,8 +49,15 @@ function Register() {
           className="w-full max-w-md bg-white p-8 rounded-lg border shadow-sm"
         >
           <div className="flex justify-center mb-6">
-            <h2 className="text-xl font-medium">LOGO</h2>
+            <Link to="/" className="flex items-center justify-center">
+              <img
+                src={LOGO_URL}
+                alt="Logo"
+                className="h-28 w-auto md:h-24 object-contain"
+              />
+            </Link>
           </div>
+
           <h2 className="text-2xl font-bold text-center mb-6">Register</h2>
           <p className="text-center mb-6">
             Enter your email and password to register.
