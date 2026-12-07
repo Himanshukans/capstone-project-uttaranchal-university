@@ -22,28 +22,29 @@ function Profile() {
     navigate("/login");
   };
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="flex grow container mx-auto p-4 md:p-6">
-        <div className="flex flex-col md:flex-row md:space-x-6 space-y-6 md:space-y-0">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
+      <div className="flex-grow w-full max-w-7xl mx-auto p-4 md:p-6 min-w-0">
+        <div className="flex flex-col md:flex-row md:space-x-6 space-y-6 md:space-y-0 w-full min-w-0">
           {/* left side */}
-          <div className="w-full md:w-1/3 lg:w-1/4 shadow-md rounded-lg p-6">
-            <h1 className="text-2xl md:text-3xl font-bold mb-4">
+          <div className="w-full md:w-1/3 lg:w-1/4 shrink-0 shadow-md rounded-lg p-6 h-fit bg-white">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2 break-words">
               {user?.name || "User"}
             </h1>
-            <p className="text-lg text-gray-600 mb-4">
+            <p className="text-base md:text-lg text-gray-600 mb-4 break-all">
               {user?.email || "No email"}
             </p>
             {/* <p className="text-lg text-gray-600 mb-4">+91 98765 43210</p> */}
             <button
+              type="button"
               onClick={handleLogout}
-              className="w-full bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600"
+              className="w-full bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600 transition"
             >
               Logout
             </button>
           </div>
 
           {/* right side */}
-          <div className="w-full md:w-2/3 lg:w-3/4">
+          <div className="w-full md:w-2/3 lg:w-3/4 min-w-0">
             <MyOrders />
           </div>
         </div>

@@ -36,14 +36,14 @@ function Cart({ cart, userId, guestId }) {
           key={index}
           className="flex items-start justify-between py-4 border-b"
         >
-          <div className="flex items-start">
+          <div className="flex items-start min-w-0">
             <img
               src={product.image}
               alt={product.name}
-              className="w-20 h-24 ovject-cover mr-4 rounded"
+              className="w-20 h-24 object-cover shrink-0 mr-3 sm:mr-4 rounded"
             />
-            <div>
-              <h3>{product.name}</h3>
+            <div className="min-w-0">
+              <h3 className="font-medium break-words">{product.name}</h3>
               <p className="text-sm text-gray-500">
                 size: {product.size} | color: {product.color}
               </p>
@@ -58,11 +58,11 @@ function Cart({ cart, userId, guestId }) {
                       product.color,
                     )
                   }
-                  className="border rounded px-2 py-1 text-xl font-medium"
+                  className="border rounded px-2.5 py-1 text-lg font-medium hover:bg-gray-100 cursor-pointer"
                 >
                   -
                 </button>
-                <span className="mx-4">{product.quantity}</span>
+                <span className="mx-3 font-medium">{product.quantity}</span>
                 <button
                   onClick={() =>
                     handleAddToCart(
@@ -73,14 +73,14 @@ function Cart({ cart, userId, guestId }) {
                       product.color,
                     )
                   }
-                  className="border rounded px-2 py-1 text-xl font-medium"
+                  className="border rounded px-2.5 py-1 text-lg font-medium hover:bg-gray-100 cursor-pointer"
                 >
                   +
                 </button>
               </div>
             </div>
           </div>
-          <div>
+          <div className="shrink-0 text-right">
             <p>₹ {product.price.toLocaleString("en-IN")}</p>
             <button
               onClick={() =>
@@ -90,8 +90,9 @@ function Cart({ cart, userId, guestId }) {
                   product.color,
                 )
               }
+              className="mt-2 cursor-pointer"
             >
-              <IoTrashBin className="h-6 w-6 mt-2 text-gray-500 hover:text-gray-700" />
+              <IoTrashBin className="h-6 w-6 text-gray-500 hover:text-red-600" />
             </button>
           </div>
         </div>

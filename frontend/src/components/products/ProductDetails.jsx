@@ -124,18 +124,18 @@ function ProductDetails({ productId }) {
             <img
               src={mainImage || safeImages[0]?.url || ""}
               alt={selectedProduct.name || "Main Product"}
-              className="w-full aspect-square object-cover rounded-lg"
+              className="w-full aspect-[3/4] sm:aspect-square object-contain bg-gray-100 rounded-lg"
             />
           </div>
 
           {/* mobile thumbnail */}
-          <div className="md:hidden flex overflow-x-auto space-x-4 mb-4">
+          <div className="md:hidden flex overflow-x-auto space-x-3 mb-4 py-1">
             {safeImages.map((image, index) => (
               <img
                 key={image.url || index}
                 src={image.url}
                 alt={image.altText || `Thumbnail ${index + 1}`}
-                className="w-20 h-20 object-cover rounded-lg cursor-pointer border mt-2"
+                className="w-20 h-24 object-contain bg-gray-100 shrink-0 rounded-lg cursor-pointer border"
                 onClick={() => setMainImage(image.url)}
               />
             ))}
